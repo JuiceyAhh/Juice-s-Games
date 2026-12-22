@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -98,10 +99,9 @@
 <body>
 
 <div id="game-container">
-  <!-- CINEMATIC INTRO -->
   <div id="intro-overlay">
+    <div class="intro-kicker">3D Franchise & Online Edition</div>
 Use code with caution.
-3D Franchise & Online Edition
 Pro Ice Hockey 26
 
 Skip Intro
@@ -129,7 +129,7 @@ Add Team
 Close
 
 Custom Teams
-
+No custom teams created yet.
 
 HOM
 0
@@ -150,7 +150,6 @@ E: Pass / Switch Skater  | 
 Shift: Speed Burst
 Shot Power
 GOAL!
-// --- GAME DATA & STATE ---
 const LEAGUES = [
 { id: 'minor', name: 'ECHL / Minor Pro', cost: 0, unlocked: true, reward: 150, aiSpeed: 0.14 },
 { id: 'ahl', name: 'AHL Prospects', cost: 300, unlocked: false, reward: 250, aiSpeed: 0.165 },
@@ -167,7 +166,7 @@ const DEFAULT_TEAMS = [
 { id: 'det', name: 'Detroit Wheels', abbr: 'DET', color: '#dc2626', accent: '#ffffff', ovr: 84, custom: false },
 { id: 'sea', name: 'Seattle Kraken', abbr: 'SEA', color: '#0f766e', accent: '#67e8f9', ovr: 85, custom: false }
 ];
-let state = {
+const state = {
 coins: 500,
 selectedLeague: 'minor',
 teams: [...DEFAULT_TEAMS],
@@ -181,7 +180,6 @@ period: 1,
 timeLeft: 90,
 goalPause: false
 };
-// --- UI ELEMENTS ---
 const introOverlay = document.getElementById('intro-overlay');
 const hubOverlay = document.getElementById('hub-overlay');
 const coinCountEl = document.getElementById('coin-count');
@@ -194,7 +192,6 @@ bannerEl.textContent = text;
 bannerEl.classList.add('show');
 setTimeout(() => bannerEl.classList.remove('show'), duration);
 }
-// --- INTRO FLOW ---
 function finishIntro() {
 if (introOverlay.classList.contains('fade-out')) return;
 introOverlay.classList.add('fade-out');
@@ -205,7 +202,6 @@ hubOverlay.style.display = 'flex';
 }
 setTimeout(finishIntro, 2900);
 document.getElementById('skip-intro-btn').addEventListener('click', finishIntro);
-// --- HUB RENDERING ---
 function renderLeagues() {
 leaguesGrid.innerHTML = '';
 LEAGUES.forEach(lg => {
@@ -213,7 +209,14 @@ const card = document.createElement('div');
 card.className = 'league-card' +
 (state.selectedLeague === lg.id ? ' active' : '') +
 (!lg.unlocked ? ' locked' : '');
-card.innerHTML = <div class="league-title">${lg.name}</div> <div class="league-status">${lg.unlocked ? UNLOCKED (+${lg.reward} 🪙):LOCKED • ${lg.cost} 🪙}</div>;
+const titleDiv = document.createElement('div');
+titleDiv.className = 'league-title';
+titleDiv.textContent = lg.name;
+const statusDiv = document.createElement('div');
+statusDiv.className = 'league-status';
+statusDiv.textContent = lg.unlocked ? ('UNLOCKED (+' + lg.reward + ' 🪙)') : ('LOCKED • ' + lg.cost + ' 🪙');
+card.appendChild(titleDiv);
+card.appendChild(statusDiv);
 card.addEventListener('click', () => {
 if (lg.unlocked) {
 state.selectedLeague = lg.id;
@@ -224,7 +227,7 @@ lg.unlocked = true;
 state.selectedLeague = lg.id;
 updateCurrency();
 renderLeagues();
-showBanner(${lg.name} UNLOCKED!);
+showBanner(lg.name + ' UNLOCKED!');
 } else {
 showBanner('NOT ENOUGH COINS!');
 }
@@ -241,8 +244,8 @@ const prevAway = awaySelect.value || state.awayTeam.id;
 homeSelect.innerHTML = '';
 awaySelect.innerHTML = '';
 state.teams.forEach(t => {
-homeSelect.add(new Option(${t.name} (${t.abbr}), t.id));
-awaySelect.add(new Option(${t.name} (${t.abbr}), t.id));
+homeSelect.add(new Option(t.name + ' (' + t.abbr + ')', t.id));
+awaySelect.add(new Option(t.name + ' (' + t.abbr + ')', t.id));
 });
 homeSelect.value = state.teams.some(t => t.id === prevHome) ? prevHome : state.teams[0].id;
 awaySelect.value = state.teams.some(t => t.id === prevAway) ? prevAway : state.teams[1].id;
@@ -252,13 +255,12 @@ function updateTeamPreviews() {
 state.homeTeam = state.teams.find(t => t.id === homeSelect.value) || state.teams[0];
 state.awayTeam = state.teams.find(t => t.id === awaySelect.value) || state.teams[1];
 document.getElementById('home-swatch').style.background = state.homeTeam.color;
-document.getElementById('home-rating').textContent = OVR ${state.homeTeam.ovr} • ${state.homeTeam.abbr};
+document.getElementById('home-rating').textContent = 'OVR ' + state.homeTeam.ovr + ' • ' + state.homeTeam.abbr;
 document.getElementById('away-swatch').style.background = state.awayTeam.color;
-document.getElementById('away-rating').textContent = OVR ${state.awayTeam.ovr} • ${state.awayTeam.abbr};
+document.getElementById('away-rating').textContent = 'OVR ' + state.awayTeam.ovr + ' • ' + state.awayTeam.abbr;
 }
 homeSelect.addEventListener('change', updateTeamPreviews);
 awaySelect.addEventListener('change', updateTeamPreviews);
-// --- CUSTOM TEAM CREATOR ---
 const creatorModal = document.getElementById('creator-modal');
 document.getElementById('open-creator-btn').addEventListener('click', () => {
 renderCustomTeamsList();
@@ -291,23 +293,29 @@ function renderCustomTeamsList() {
 const list = document.getElementById('custom-teams-list');
 const customs = state.teams.filter(t => t.custom);
 if (!customs.length) {
-list.innerHTML = 'No custom teams created yet.';
+list.textContent = 'No custom teams created yet.';
 return;
 }
 list.innerHTML = '';
 customs.forEach(t => {
 const row = document.createElement('div');
 row.className = 'team-list-item';
-row.innerHTML = <div style="display:flex; align-items:center; gap:10px;"> <span style="width:14px; height:14px; border-radius:50%; background:${t.color}; display:inline-block; border:1px solid white;"></span> <strong>${t.name}</strong> (${t.abbr}) </div> <button class="small-btn danger">Delete</button>;
-row.querySelector('button').addEventListener('click', () => {
+const info = document.createElement('span');
+info.textContent = t.name + ' (' + t.abbr + ')';
+const delBtn = document.createElement('button');
+delBtn.className = 'small-btn danger';
+delBtn.textContent = 'Delete';
+delBtn.addEventListener('click', () => {
 state.teams = state.teams.filter(item => item.id !== t.id);
 populateTeamSelects();
 renderCustomTeamsList();
 });
+row.appendChild(info);
+row.appendChild(delBtn);
 list.appendChild(row);
 });
 }
-// --- THREE.JS 3D RINK & HOCKEY SIMULATION ---
+// --- THREE.JS 3D RINK ---
 const container = document.getElementById('game-container');
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x090d16);
@@ -319,13 +327,11 @@ const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 container.insertBefore(renderer.domElement, container.firstChild);
-// Lights
 scene.add(new THREE.AmbientLight(0xffffff, 0.65));
 const dirLight = new THREE.DirectionalLight(0xffffff, 0.85);
 dirLight.position.set(15, 35, 20);
 dirLight.castShadow = true;
 scene.add(dirLight);
-// Ice Surface
 const RINK_W = 48;
 const RINK_D = 26;
 const ice = new THREE.Mesh(
@@ -335,7 +341,6 @@ new THREE.MeshStandardMaterial({ color: 0xe2f1ff, roughness: 0.18, metalness: 0.
 ice.position.y = -0.2;
 ice.receiveShadow = true;
 scene.add(ice);
-// Rink Lines
 function addIceLine(x, width, color) {
 const line = new THREE.Mesh(
 new THREE.PlaneGeometry(width, RINK_D - 0.4),
@@ -357,7 +362,6 @@ new THREE.MeshBasicMaterial({ color: 0x2563eb, side: THREE.DoubleSide })
 centerCircle.rotation.x = -Math.PI / 2;
 centerCircle.position.y = 0.01;
 scene.add(centerCircle);
-// Dasher Boards
 const boardMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 });
 const topWall = new THREE.Mesh(new THREE.BoxGeometry(RINK_W + 0.8, 1.4, 0.4), boardMat);
 topWall.position.set(0, 0.7, -RINK_D / 2 - 0.2);
@@ -371,7 +375,6 @@ scene.add(leftWall);
 const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.4, 1.4, RINK_D), boardMat);
 rightWall.position.set(RINK_W / 2 + 0.2, 0.7, 0);
 scene.add(rightWall);
-// Goals
 function createGoal(xPos, facingDir) {
 const group = new THREE.Group();
 const postMat = new THREE.MeshStandardMaterial({ color: 0xdc2626 });
@@ -391,7 +394,6 @@ scene.add(group);
 }
 createGoal(-20, 1);
 createGoal(20, -1);
-// Puck
 const puck = new THREE.Mesh(
 new THREE.CylinderGeometry(0.38, 0.38, 0.22, 20),
 new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.3 })
@@ -399,9 +401,8 @@ new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.3 })
 puck.position.set(0, 0.12, 0);
 puck.castShadow = true;
 scene.add(puck);
-let puckVel = new THREE.Vector3(0, 0, 0);
+const puckVel = new THREE.Vector3(0, 0, 0);
 let puckOwner = null;
-// Skaters & Goalies
 const players = [];
 let controlledIndex = 0;
 function createSkater(team, isHome, role, x, z) {
@@ -461,7 +462,6 @@ puckVel.set(0, 0, 0);
 puckOwner = null;
 players.forEach(p => p.mesh.position.copy(p.homePos));
 }
-// --- CONTROLS ---
 const keys = {};
 let chargingShot = false;
 let shotPower = 0;
@@ -506,7 +506,6 @@ shotPower = 0;
 shotBarFill.style.width = '0%';
 }
 });
-// --- MATCH START & LOOP ---
 function startMatch(onlineMode) {
 state.isOnline = onlineMode;
 state.inMatch = true;
@@ -549,7 +548,7 @@ const periodLabels = ['1ST PERIOD', '2ND PERIOD', '3RD PERIOD', 'OVERTIME'];
 document.getElementById('period').textContent = periodLabels[Math.min(state.period - 1, 3)];
 const mins = Math.floor(state.timeLeft / 60);
 const secs = Math.floor(state.timeLeft % 60);
-document.getElementById('timer').textContent = ${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')};
+document.getElementById('timer').textContent = String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
 }
 setInterval(() => {
 if (!state.inMatch || state.goalPause) return;
@@ -559,13 +558,13 @@ if (state.period < 3) {
 state.period++;
 state.timeLeft = 90;
 resetPositions();
-showBanner(PERIOD ${state.period});
+showBanner('PERIOD ' + state.period);
 } else {
 const won = state.homeScore > state.awayScore;
 const lg = LEAGUES.find(l => l.id === state.selectedLeague);
 const earned = won ? (lg ? lg.reward : 150) : 50;
 state.coins += earned;
-showBanner(won ? VICTORY! +${earned} COINS : FINAL • +${earned} COINS, 2500);
+showBanner(won ? ('VICTORY! +' + earned + ' COINS') : ('FINAL • +' + earned + ' COINS'), 2500);
 setTimeout(exitToHub, 2600);
 }
 }
@@ -577,13 +576,12 @@ state.goalPause = true;
 if (isHomeGoal) state.homeScore++;
 else state.awayScore++;
 updateHUD();
-showBanner(isHomeGoal ? ${state.homeTeam.abbr} GOAL! : ${state.awayTeam.abbr} GOAL!, 1800);
+showBanner(isHomeGoal ? (state.homeTeam.abbr + ' GOAL!') : (state.awayTeam.abbr + ' GOAL!'), 1800);
 setTimeout(() => {
 resetPositions();
 state.goalPause = false;
 }, 1900);
 }
-// --- MAIN ANIMATION & PHYSICS LOOP ---
 function animate() {
 requestAnimationFrame(animate);
 if (state.inMatch && !state.goalPause) {
@@ -612,7 +610,7 @@ const targetZ = THREE.MathUtils.clamp(puck.position.z, -2.1, 2.1);
 p.mesh.position.z += (targetZ - p.mesh.position.z) * 0.12;
 return;
 }
-let target = new THREE.Vector3();
+const target = new THREE.Vector3();
 if (p.isHome) {
 target.set(
 THREE.MathUtils.clamp(puck.position.x - 4, -18, 17),
@@ -709,3 +707,5 @@ updateCurrency();
 renderLeagues();
 populateTeamSelects();
 animate();
+
+
