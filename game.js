@@ -161,7 +161,7 @@ function makeSkater(team, isHome, goalie, x, z) {
 function buildRoster() {
   players.forEach(p => scene.remove(p.g));
   players = [
-
+Use code with caution.
 makeSkater(homeTeam, true, false, -3, 0), makeSkater(homeTeam, true, false, -6, -6),
 makeSkater(homeTeam, true, false, -6, 6), makeSkater(homeTeam, true, true, -19.2, 0),
 makeSkater(awayTeam, false, false, 3, 0), makeSkater(awayTeam, false, false, 6, -6),
@@ -281,6 +281,3 @@ renderer.render(scene, camera);
 }
 onresize = () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); };
 animate();
-
-*(Note: After committing both files on GitHub, wait ~30 seconds and do a hard refresh with **`Ctrl + Shift + R`** or **`Cmd + Shift + R`** on your GitHub Pages site so your browser doesn't load the old cached version.)*
-
