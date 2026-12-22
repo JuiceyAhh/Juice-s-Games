@@ -3,81 +3,154 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pro Ice Hockey 26 - Online & Franchise Edition</title>
+    <title>Pro Ice Hockey 26 - 3D Franchise & Online</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { overflow: hidden; background: #0a0e17; color: white; user-select: none; }
+        body { overflow: hidden; background: #090d16; color: white; user-select: none; }
         #game-container { position: relative; width: 100vw; height: 100vh; }
 
-        /* --- HOMEPAGE OVERLAY --- */
-        #homepage-overlay {
+        /* --- CINEMATIC INTRO OVERLAY --- */
+        #intro-overlay {
             position: absolute; inset: 0;
-            background: radial-gradient(circle at center, rgba(15, 23, 42, 0.5) 0%, rgba(9, 13, 22, 0.94) 100%);
+            background: radial-gradient(circle at center, rgba(15, 23, 42, 0.25) 0%, rgba(9, 13, 22, 0.88) 100%);
             display: flex; flex-direction: column; align-items: center; justify-content: center;
-            z-index: 30; text-align: center; padding: 20px;
+            z-index: 50; text-align: center; transition: opacity 0.8s ease;
         }
-        .badge {
-            background: rgba(56, 189, 248, 0.15); border: 1px solid #38bdf8; color: #38bdf8;
-            padding: 6px 16px; border-radius: 20px; font-size: 0.85rem; font-weight: bold;
-            letter-spacing: 2px; text-transform: uppercase; margin-bottom: 16px;
+        #intro-overlay.fade-out { opacity: 0; pointer-events: none; }
+        .intro-kicker {
+            color: #38bdf8; font-weight: bold; letter-spacing: 5px; text-transform: uppercase;
+            font-size: 0.95rem; margin-bottom: 10px; opacity: 0; animation: slideUp 0.7s ease forwards 0.2s;
         }
-        .hero-title {
-            font-size: 4.5rem; font-weight: 900; letter-spacing: 3px; text-transform: uppercase;
-            line-height: 1.05; margin-bottom: 12px;
-            background: linear-gradient(to bottom, #ffffff 30%, #94a3b8 100%);
+        .intro-logo {
+            font-size: 5rem; font-weight: 900; letter-spacing: 4px; text-transform: uppercase;
+            background: linear-gradient(to bottom, #ffffff 30%, #38bdf8 100%);
             -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 6px 25px rgba(56, 189, 248, 0.45));
+            filter: drop-shadow(0 0 30px rgba(56, 189, 248, 0.6));
+            opacity: 0; animation: slideUp 0.8s ease forwards 0.5s;
         }
-        .hero-subtitle {
-            font-size: 1.15rem; color: #cbd5e1; max-width: 620px; margin-bottom: 35px; line-height: 1.5;
+        .intro-bar {
+            width: 260px; height: 4px; background: #1e293b; border-radius: 4px;
+            margin-top: 25px; overflow: hidden; opacity: 0; animation: fadeIn 0.5s ease forwards 0.8s;
         }
-        .home-buttons { display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; }
+        .intro-progress {
+            width: 0%; height: 100%; background: #38bdf8;
+            animation: fillBar 2.8s linear forwards 0.8s;
+        }
+        #skip-intro-btn {
+            position: absolute; bottom: 30px; right: 30px; background: rgba(30, 41, 59, 0.8);
+            color: #cbd5e1; border: 1px solid #475569; padding: 8px 18px; border-radius: 20px;
+            cursor: pointer; font-size: 0.85rem; letter-spacing: 1px; text-transform: uppercase;
+        }
+        #skip-intro-btn:hover { border-color: #38bdf8; color: white; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(25px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn { to { opacity: 1; } }
+        @keyframes fillBar { to { width: 100%; } }
+
+        /* --- MAIN HUB / TEAM SELECT OVERLAY --- */
+        #hub-overlay {
+            position: absolute; inset: 0;
+            background: radial-gradient(circle at center, rgba(15, 23, 42, 0.65) 0%, rgba(9, 13, 22, 0.94) 100%);
+            display: none; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 20; padding: 20px; backdrop-filter: blur(4px); overflow-y: auto;
+        }
+        .hub-header { text-align: center; margin-bottom: 16px; }
+        .hub-header h1 {
+            font-size: 2.6rem; font-weight: 900; letter-spacing: 2px; text-transform: uppercase;
+            text-shadow: 0 0 20px rgba(56, 189, 248, 0.5);
+        }
+        .top-bar-stats {
+            display: flex; gap: 15px; align-items: center; justify-content: center; margin-bottom: 18px; flex-wrap: wrap;
+        }
+        #currency-bar {
+            background: #1e293b; padding: 8px 18px; border-radius: 20px;
+            border: 1px solid #f59e0b; color: #fbbf24; font-weight: bold; font-size: 1rem;
+        }
+
+        /* League Grid */
+        .leagues-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+            max-width: 920px; width: 100%; margin-bottom: 20px;
+        }
+        @media (max-width: 768px) { .leagues-grid { grid-template-columns: repeat(2, 1fr); } }
+        .league-card {
+            background: rgba(30, 41, 59, 0.9); border: 2px solid #334155; border-radius: 8px;
+            padding: 12px; text-align: center; cursor: pointer; transition: all 0.2s;
+        }
+        .league-card:hover { transform: translateY(-2px); border-color: #38bdf8; }
+        .league-card.active { border-color: #38bdf8; background: #0f172a; box-shadow: 0 0 15px rgba(56, 189, 248, 0.35); }
+        .league-card.locked { opacity: 0.7; border-color: #475569; }
+        .league-title { font-weight: bold; font-size: 1rem; margin-bottom: 4px; }
+        .league-status { font-size: 0.8rem; color: #38bdf8; font-weight: bold; }
+        .league-card.locked .league-status { color: #fbbf24; }
+
+        /* Team Matchup Cards */
+        .matchup-panel {
+            display: flex; gap: 20px; align-items: center; justify-content: center;
+            background: rgba(15, 23, 42, 0.9); border: 1px solid #334155; border-radius: 12px;
+            padding: 18px 25px; margin-bottom: 22px; flex-wrap: wrap; max-width: 920px; width: 100%;
+        }
+        .team-picker-box { flex: 1; min-width: 240px; }
+        .team-picker-box label {
+            display: block; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px;
+            color: #94a3b8; margin-bottom: 6px; font-weight: bold;
+        }
+        .team-preview {
+            display: flex; align-items: center; gap: 10px; margin-top: 8px;
+            background: #1e293b; padding: 8px 12px; border-radius: 6px; font-size: 0.9rem;
+        }
+        .preview-swatch { width: 18px; height: 18px; border-radius: 50%; border: 1px solid white; flex-shrink: 0; }
+        .preview-logo { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; display: none; }
+        .vs-badge { font-size: 1.5rem; font-weight: 900; color: #38bdf8; padding: 0 10px; }
+
+        select, input[type="text"], input[type="password"], input[type="color"], textarea {
+            width: 100%; background: #0f172a; color: white; border: 1px solid #38bdf8;
+            padding: 10px 12px; border-radius: 6px; font-size: 0.95rem; outline: none; cursor: pointer;
+        }
+
+        /* Action Buttons */
+        .action-row { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
         .btn-primary {
             background: linear-gradient(135deg, #0284c7, #38bdf8); color: white; border: none;
-            padding: 15px 36px; font-size: 1.15rem; font-weight: bold; border-radius: 8px;
+            padding: 14px 36px; font-size: 1.1rem; font-weight: bold; border-radius: 8px;
             cursor: pointer; text-transform: uppercase; letter-spacing: 1.2px;
-            box-shadow: 0 6px 25px rgba(56, 189, 248, 0.45); transition: transform 0.15s;
+            box-shadow: 0 4px 20px rgba(56, 189, 248, 0.4); transition: transform 0.15s;
         }
-        .btn-primary:hover { transform: translateY(-2px) scale(1.03); }
+        .btn-primary:hover { transform: scale(1.04); }
         .btn-online {
             background: linear-gradient(135deg, #059669, #10b981); color: white; border: none;
-            padding: 15px 32px; font-size: 1.15rem; font-weight: bold; border-radius: 8px;
-            cursor: pointer; text-transform: uppercase; letter-spacing: 1.2px;
-            box-shadow: 0 6px 25px rgba(16, 185, 129, 0.4); transition: transform 0.15s;
+            padding: 14px 28px; font-size: 1.05rem; font-weight: bold; border-radius: 8px;
+            cursor: pointer; text-transform: uppercase; letter-spacing: 1px;
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.35); transition: transform 0.15s;
         }
-        .btn-online:hover { transform: translateY(-2px) scale(1.03); }
+        .btn-online:hover { transform: scale(1.04); }
         .btn-secondary {
-            background: rgba(30, 41, 59, 0.85); color: #e2e8f0; border: 1px solid #475569;
-            padding: 15px 28px; font-size: 1.05rem; font-weight: bold; border-radius: 8px;
-            cursor: pointer; text-transform: uppercase; letter-spacing: 1px; transition: all 0.15s;
+            background: #1e293b; color: #e2e8f0; border: 1px solid #475569;
+            padding: 14px 22px; font-size: 0.95rem; font-weight: bold; border-radius: 8px;
+            cursor: pointer; text-transform: uppercase; transition: all 0.15s;
         }
-        .btn-secondary:hover { border-color: #38bdf8; color: white; background: #1e293b; }
+        .btn-secondary:hover { border-color: #38bdf8; color: white; }
 
-        /* --- MODALS (HOW TO, ONLINE, ADMIN) --- */
+        /* --- MODALS --- */
         .modal-backdrop {
             display: none; position: absolute; inset: 0; background: rgba(9, 13, 22, 0.92);
-            z-index: 40; align-items: center; justify-content: center; padding: 20px;
-            backdrop-filter: blur(5px);
+            z-index: 40; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(5px);
         }
         .modal-card {
             background: #1e293b; border: 2px solid #38bdf8; border-radius: 12px;
             max-width: 650px; width: 100%; max-height: 90vh; overflow-y: auto;
-            padding: 28px; text-align: left; box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+            padding: 26px; text-align: left; box-shadow: 0 10px 40px rgba(0,0,0,0.85);
         }
         .modal-card h2 { color: #38bdf8; margin-bottom: 12px; text-transform: uppercase; }
-        .modal-card p { color: #cbd5e1; margin-bottom: 15px; font-size: 0.95rem; }
-        .form-group { margin-bottom: 14px; }
-        .form-group label { display: block; font-size: 0.85rem; color: #94a3b8; margin-bottom: 5px; font-weight: bold; }
-        input[type="text"], input[type="password"], input[type="color"], select, textarea {
-            width: 100%; background: #0f172a; color: white; border: 1px solid #334155;
-            padding: 10px 12px; border-radius: 6px; font-size: 0.95rem; outline: none;
-        }
-        input:focus, select:focus { border-color: #38bdf8; }
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 0.85rem; color: #94a3b8; margin-bottom: 4px; font-weight: bold; }
         .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
         .team-list-item {
             display: flex; justify-content: space-between; align-items: center;
-            background: #0f172a; padding: 10px 14px; border-radius: 6px; margin-bottom: 8px;
-            border: 1px solid #334155;
+            background: #0f172a; padding: 10px 14px; border-radius: 6px; margin-bottom: 8px; border: 1px solid #334155;
         }
         .small-btn {
             background: #334155; color: white; border: none; padding: 6px 12px;
@@ -85,36 +158,6 @@
         }
         .small-btn:hover { background: #38bdf8; color: #0f172a; font-weight: bold; }
         .small-btn.danger:hover { background: #ef4444; color: white; }
-
-        /* --- LEAGUE & TEAM MENU OVERLAY --- */
-        #menu-overlay {
-            position: absolute; inset: 0; background: rgba(10, 14, 23, 0.92);
-            display: none; flex-direction: column; align-items: center; justify-content: center;
-            z-index: 20; padding: 20px; backdrop-filter: blur(6px);
-        }
-        #menu-overlay h2 { font-size: 2.2rem; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 5px; }
-        .subtitle { color: #94a3b8; margin-bottom: 16px; }
-        #currency-bar {
-            background: #1e293b; padding: 8px 20px; border-radius: 20px; margin-bottom: 18px;
-            border: 1px solid #f59e0b; color: #fbbf24; font-weight: bold; font-size: 1.05rem;
-        }
-        .leagues-grid {
-            display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; max-width: 900px; width: 100%; margin-bottom: 20px;
-        }
-        .league-card {
-            background: #1e293b; border: 2px solid #334155; border-radius: 8px; padding: 12px;
-            text-align: center; cursor: pointer; transition: all 0.2s;
-        }
-        .league-card:hover { transform: translateY(-3px); border-color: #38bdf8; }
-        .league-card.active { border-color: #38bdf8; background: #0f172a; box-shadow: 0 0 15px rgba(56, 189, 248, 0.3); }
-        .league-card.locked { opacity: 0.65; border-color: #475569; }
-        .league-title { font-weight: bold; font-size: 1.05rem; margin-bottom: 4px; }
-        .league-status { font-size: 0.8rem; color: #38bdf8; }
-        .league-card.locked .league-status { color: #fbbf24; }
-
-        .matchup-selector { display: flex; gap: 20px; align-items: center; margin-bottom: 20px; flex-wrap: wrap; justify-content: center; }
-        .matchup-selector select { width: 240px; }
-        .menu-actions { display: flex; gap: 15px; }
 
         /* --- IN-GAME HUD & SCOREBOARD --- */
         #scoreboard {
@@ -124,43 +167,7 @@
             box-shadow: 0 4px 20px rgba(0,0,0,0.6); z-index: 10; gap: 18px;
         }
         .team-box { display: flex; align-items: center; gap: 10px; font-weight: bold; font-size: 1.2rem; }
-        .team-logo-hud { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1px solid white; background: #0f172a; }
+        .team-logo-hud { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1px solid white; display: none; }
         .color-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid white; }
         .score { font-size: 1.8rem; color: #38bdf8; min-width: 30px; text-align: center; }
         #clock-box { text-align: center; border-left: 1px solid #334155; border-right: 1px solid #334155; padding: 0 15px; }
-        #period { font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; }
-        #timer { font-size: 1.3rem; font-weight: bold; font-variant-numeric: tabular-nums; }
-
-        #controls-hint {
-            position: absolute; bottom: 15px; left: 15px; background: rgba(15, 23, 42, 0.85);
-            padding: 10px 15px; border-radius: 6px; font-size: 0.85rem; color: #cbd5e1;
-            border-left: 3px solid #38bdf8; pointer-events: none; display: none;
-        }
-        #controls-hint span { color: #38bdf8; font-weight: bold; }
-
-        #banner {
-            position: absolute; top: 35%; left: 50%; transform: translate(-50%, -50%) scale(0);
-            font-size: 3.8rem; font-weight: 900; color: #38bdf8; text-transform: uppercase; text-align: center;
-            text-shadow: 0 0 30px rgba(0,0,0,0.9), 0 0 10px #38bdf8; pointer-events: none;
-            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 15;
-        }
-        #banner.show { transform: translate(-50%, -50%) scale(1); }
-        #top-nav-btns { position: absolute; top: 15px; right: 15px; display: none; gap: 10px; z-index: 10; }
-        .hud-btn { background: #1e293b; color: white; border: 1px solid #475569; padding: 8px 14px; border-radius: 6px; cursor: pointer; }
-        .hud-btn:hover { border-color: #38bdf8; }
-    </style>
-    <!-- Three.js & PeerJS (for Online Multiplayer) -->
-    <script src="https://cloudflare.com"></script>
-    <script src="https://unpkg.com"></script>
-</head>
-<body>
-
-<div id="game-container">
-    <!-- 1. HOMEPAGE -->
-    <div id="homepage-overlay">
-        <div class="badge">3D Online & Franchise Simulation</div>
-        <h1 class="hero-title">PRO ICE HOCKEY 26</h1>
-        <p class="hero-subtitle">
-            Play solo against AI to unlock 8 global leagues (NHL, PWHL, AHL, NCAA, ECHL, KHL, SPHL, FPHL) or challenge a friend live online.
-        </p>
-        <div class="home-buttons">
