@@ -58,8 +58,8 @@ const LEAGUES = [
 
 let coins = 1000, activeLg = LEAGUES[0], homeTeam = activeLg.teams[0], awayTeam = activeLg.teams[1];
 let inMatch = false, pause = false, hScore = 0, aScore = 0, period = 1, timer = 90;
-
 const $ = id => document.getElementById(id);
+
 function banner(txt, ms = 1600) {
   $('banner').textContent = txt; $('banner').style.opacity = 1;
   setTimeout(() => $('banner').style.opacity = 0, ms);
@@ -97,7 +97,11 @@ function syncTeams() {
   $('h-dot').style.background = homeTeam.c1; $('h-info').textContent = `${activeLg.name} • OVR ${homeTeam.ovr}`;
   $('a-dot').style.background = awayTeam.c1; $('a-info').textContent = `${activeLg.name} • OVR ${awayTeam.ovr}`;
 }
-$('home-sel').onchange = syncTeams; $('away-sel').onchange = syncTeams;
+
+$('home-sel').onchange = syncTeams;
+$('away-sel').onchange = syncTeams;
+renderHub();
+populateTeams();
 
 // --- THREE.JS 3D ENGINE ---
 const scene = new THREE.Scene();
@@ -112,7 +116,6 @@ scene.add(new THREE.AmbientLight(0xffffff, 0.65));
 const sun = new THREE.DirectionalLight(0xffffff, 0.85);
 sun.position.set(15, 35, 20); sun.castShadow = true; scene.add(sun);
 
-// Ice & Markings
 const ice = new THREE.Mesh(new THREE.BoxGeometry(48, 0.4, 26), new THREE.MeshStandardMaterial({ color: 0xe6f2ff, roughness: 0.15 }));
 ice.position.y = -0.2; ice.receiveShadow = true; scene.add(ice);
 [[0, 0.35, 0xdc2626], [-8, 0.3, 0x2563eb], [8, 0.3, 0x2563eb], [-20, 0.2, 0xdc2626], [20, 0.2, 0xdc2626]].forEach(l => {
@@ -122,7 +125,6 @@ ice.position.y = -0.2; ice.receiveShadow = true; scene.add(ice);
 const ring = new THREE.Mesh(new THREE.RingGeometry(3.4, 3.65, 36), new THREE.MeshBasicMaterial({ color: 0x2563eb, side: THREE.DoubleSide }));
 ring.rotation.x = -Math.PI / 2; ring.position.y = 0.01; scene.add(ring);
 
-// Boards & Glass
 const bMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc });
 const gMat = new THREE.MeshBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.22 });
 [[48.8, 1.3, 0.4, 0, -13.2], [48.8, 1.3, 0.4, 0, 13.2], [0.4, 1.3, 26, -24.2, 0], [0.4, 1.3, 26, 24.2, 0]].forEach(b => {
@@ -130,7 +132,6 @@ const gMat = new THREE.MeshBasicMaterial({ color: 0xbae6fd, transparent: true, o
   const glass = new THREE.Mesh(new THREE.BoxGeometry(b[0], 1.6, b[2] * 0.3), gMat); glass.position.set(b[3], 2.1, b[4]); scene.add(glass);
 });
 
-// Goals
 [-20, 20].forEach((gx, i) => {
   const g = new THREE.Group(), pMat = new THREE.MeshStandardMaterial({ color: 0xdc2626 });
   const l = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.6), pMat); l.position.set(0, 0.8, -2.4);
@@ -159,8 +160,8 @@ function makeSkater(team, isHome, goalie, x, z) {
 
 function buildRoster() {
   players.forEach(p => scene.remove(p.g));
+  players = [
 
-players = [
 makeSkater(homeTeam, true, false, -3, 0), makeSkater(homeTeam, true, false, -6, -6),
 makeSkater(homeTeam, true, false, -6, 6), makeSkater(homeTeam, true, true, -19.2, 0),
 makeSkater(awayTeam, false, false, 3, 0), makeSkater(awayTeam, false, false, 6, -6),
@@ -279,4 +280,7 @@ camera.lookAt(0, 0, 0);
 renderer.render(scene, camera);
 }
 onresize = () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); };
-renderHub(); populateTeams(); animate();
+animate();
+
+*(Note: After committing both files on GitHub, wait ~30 seconds and do a hard refresh with **`Ctrl + Shift + R`** or **`Cmd + Shift + R`** on your GitHub Pages site so your browser doesn't load the old cached version.)*
+
