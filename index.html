@@ -2,159 +2,68 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Pro Ice Hockey 26</title>
+  <title>Pro Ice Hockey 26 - 3D Franchise</title>
+  <script src="https://cloudflare.com"></script>
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; font-family: system-ui, sans-serif; }
-    body { background: #090d16; color: #fff; overflow: hidden; user-select: none; }
-    #hud { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); display: flex; gap: 24px; align-items: center; background: rgba(15,23,42,0.9); border: 2px solid #38bdf8; border-radius: 10px; padding: 10px 26px; font-weight: 800; font-size: 1.4rem; z-index: 10; }
-    .score { color: #38bdf8; font-size: 2rem; }
-    #menu { position: absolute; inset: 0; background: rgba(9,13,22,0.92); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; z-index: 20; text-align: center; }
-    #menu h1 { font-size: 3.2rem; letter-spacing: 3px; text-transform: uppercase; color: #38bdf8; text-shadow: 0 0 25px rgba(56,189,248,0.5); }
-    button { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #fff; border: none; padding: 14px 36px; font-size: 1.1rem; font-weight: bold; border-radius: 8px; cursor: pointer; text-transform: uppercase; }
-    button:hover { filter: brightness(1.15); }
-    #hint { position: absolute; bottom: 14px; left: 16px; background: rgba(15,23,42,0.85); padding: 8px 14px; border-left: 3px solid #38bdf8; border-radius: 6px; font-size: 0.85rem; color: #cbd5e1; }
-    #banner { position: absolute; top: 45%; left: 50%; transform: translate(-50%,-50%); font-size: 3.5rem; font-weight: 900; color: #fff; text-shadow: 0 0 25px #38bdf8; pointer-events: none; opacity: 0; transition: opacity 0.25s; }
-    canvas { display: block; width: 100vw; height: 100vh; }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { overflow: hidden; background: #090d16; color: #fff; user-select: none; }
+    #hub { position: absolute; inset: 0; background: radial-gradient(circle, rgba(15,23,42,0.75) 0%, rgba(9,13,22,0.96) 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 20; padding: 20px; backdrop-filter: blur(5px); overflow-y: auto; }
+    h1 { font-size: 2.6rem; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; text-shadow: 0 0 20px rgba(56,189,248,0.6); margin-bottom: 10px; }
+    #coins-pill { background: #1e293b; border: 1px solid #f59e0b; color: #fbbf24; padding: 8px 20px; border-radius: 20px; font-weight: bold; margin-bottom: 16px; }
+    #leagues { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 900px; width: 100%; margin-bottom: 18px; }
+    .lg-card { background: rgba(30,41,59,0.9); border: 2px solid #334155; border-radius: 8px; padding: 12px; text-align: center; cursor: pointer; transition: 0.2s; }
+    .lg-card:hover { border-color: #38bdf8; transform: translateY(-2px); }
+    .lg-card.active { border-color: #38bdf8; background: #0f172a; box-shadow: 0 0 15px rgba(56,189,248,0.4); }
+    .lg-card.locked { opacity: 0.72; }
+    .lg-name { font-weight: 800; font-size: 1rem; margin-bottom: 4px; }
+    .lg-sub { font-size: 0.78rem; color: #38bdf8; font-weight: bold; }
+    .lg-card.locked .lg-sub { color: #fbbf24; }
+    .matchup { display: flex; gap: 20px; align-items: center; background: rgba(15,23,42,0.92); border: 1px solid #334155; border-radius: 12px; padding: 16px 24px; max-width: 900px; width: 100%; margin-bottom: 20px; flex-wrap: wrap; }
+    .picker { flex: 1; min-width: 240px; }
+    .picker label { display: block; font-size: 0.78rem; color: #94a3b8; text-transform: uppercase; font-weight: bold; margin-bottom: 6px; }
+    select { width: 100%; background: #0f172a; color: #fff; border: 1px solid #38bdf8; padding: 10px; border-radius: 6px; font-size: 0.95rem; }
+    .swatch-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; background: #1e293b; padding: 8px 12px; border-radius: 6px; font-size: 0.88rem; }
+    .dot { width: 16px; height: 16px; border-radius: 50%; border: 1px solid #fff; }
+    .btn { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #fff; border: none; padding: 14px 38px; font-size: 1.1rem; font-weight: 800; border-radius: 8px; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 4px 20px rgba(56,189,248,0.4); }
+    .btn:hover { filter: brightness(1.12); }
+    #hud { position: absolute; top: 15px; left: 50%; transform: translateX(-50%); display: none; align-items: center; gap: 20px; background: rgba(15,23,42,0.92); border: 2px solid #38bdf8; border-radius: 8px; padding: 8px 24px; z-index: 10; font-weight: bold; font-size: 1.2rem; }
+    .score { font-size: 1.8rem; color: #38bdf8; }
+    #quit { position: absolute; top: 16px; right: 20px; background: #1e293b; color: #fff; border: 1px solid #475569; padding: 8px 16px; border-radius: 6px; cursor: pointer; display: none; z-index: 15; font-weight: bold; }
+    #hint { position: absolute; bottom: 15px; left: 15px; background: rgba(15,23,42,0.85); padding: 10px 14px; border-left: 3px solid #38bdf8; border-radius: 6px; font-size: 0.85rem; color: #cbd5e1; display: none; z-index: 10; }
+    #banner { position: absolute; top: 42%; left: 50%; transform: translate(-50%,-50%); font-size: 3rem; font-weight: 900; text-transform: uppercase; background: rgba(15,23,42,0.9); border: 2px solid #38bdf8; padding: 14px 34px; border-radius: 12px; opacity: 0; pointer-events: none; transition: 0.25s; z-index: 30; text-shadow: 0 0 20px #38bdf8; }
   </style>
 </head>
 <body>
-  <div id="menu">
+  <div id="hub">
     <h1>Pro Ice Hockey 26</h1>
-    <p style="color:#94a3b8;">WASD / Arrows: Skate &nbsp;|&nbsp; Space: Shoot &nbsp;|&nbsp; E: Switch Skater</p>
-    <button id="play-btn">Play Match</button>
+    <div id="coins-pill">🪙 <span id="coins">1000</span> Coins</div>
+    <div id="leagues"></div>
+    <div class="matchup">
+      <div class="picker">
+        <label>Home Team (You)</label>
+        <select id="home-sel"></select>
+        <div class="swatch-row"><div class="dot" id="h-dot"></div><span id="h-info"></span></div>
+      </div>
+      <div style="font-size:1.5rem;font-weight:900;color:#38bdf8;">VS</div>
+      <div class="picker">
+        <label>Away Team (CPU)</label>
+        <select id="away-sel"></select>
+        <div class="swatch-row"><div class="dot" id="a-dot"></div><span id="a-info"></span></div>
+      </div>
+    </div>
+    <button class="btn" id="play-btn">Drop the Puck</button>
   </div>
   <div id="hud">
-    <span>MIN <span class="score" id="s-home">0</span></span>
-    <span id="clock" style="font-size:1.1rem;color:#94a3b8;">1ST • 01:30</span>
-    <span><span class="score" id="s-away">0</span> BOS</span>
+    <div style="display:flex;align-items:center;gap:8px;"><div class="dot" id="hud-h-dot"></div><span id="hud-h-name"></span> <span class="score" id="hud-h-score">0</span></div>
+    <div style="text-align:center;border-left:1px solid #334155;border-right:1px solid #334155;padding:0 14px;">
+      <div id="period" style="font-size:0.7rem;color:#94a3b8;">1ST PERIOD</div>
+      <div id="timer">01:30</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;"><span class="score" id="hud-a-score">0</span> <span id="hud-a-name"></span><div class="dot" id="hud-a-dot"></div></div>
   </div>
-  <div id="hint"><b>WASD/Arrows:</b> Skate &nbsp;|&nbsp; <b>Space:</b> Shoot &nbsp;|&nbsp; <b>E:</b> Switch Player</div>
+  <button id="quit">Exit to Hub</button>
+  <div id="hint"><b style="color:#38bdf8;">WASD/Arrows:</b> Skate &nbsp;|&nbsp; <b style="color:#38bdf8;">Space:</b> Slapshot &nbsp;|&nbsp; <b style="color:#38bdf8;">E:</b> Pass / Switch &nbsp;|&nbsp; <b style="color:#38bdf8;">Shift:</b> Sprint</div>
   <div id="banner">GOAL!</div>
-  <canvas id="rink"></canvas>
-  <script>
-    const canvas = document.getElementById('rink');
-    const ctx = canvas.getContext('2d');
-    let W, H, playing = false, pause = false, homeScore = 0, awayScore = 0, period = 1, timer = 90;
-    const keys = {};
-    window.onkeydown = e => { keys[e.code] = true; if (e.code === 'Space') shoot(); if (e.code === 'KeyE') ctrl = (ctrl + 1) % 3; };
-    window.onkeyup = e => keys[e.code] = false;
-
-    function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
-    window.onresize = resize; resize();
-
-    const puck = { x: 0, y: 0, vx: 0, vy: 0, owner: null };
-    const players = [
-      { x: -120, y: 0, home: true, color: '#15803d', hx: -120, hy: 0 },
-      { x: -220, y: -130, home: true, color: '#15803d', hx: -220, hy: -130 },
-      { x: -220, y: 130, home: true, color: '#15803d', hx: -220, hy: 130 },
-      { x: -430, y: 0, home: true, goalie: true, color: '#15803d', hx: -430, hy: 0 },
-      { x: 120, y: 0, home: false, color: '#eab308', hx: 120, hy: 0 },
-      { x: 220, y: -130, home: false, color: '#eab308', hx: 220, hy: -130 },
-      { x: 220, y: 130, home: false, color: '#eab308', hx: 220, hy: 130 },
-      { x: 430, y: 0, home: false, goalie: true, color: '#eab308', hx: 430, hy: 0 }
-    ];
-    let ctrl = 0;
-
-    function banner(txt) {
-      const b = document.getElementById('banner');
-      b.textContent = txt; b.style.opacity = 1;
-      setTimeout(() => b.style.opacity = 0, 1500);
-    }
-
-    function reset() {
-      puck.x = puck.y = puck.vx = puck.vy = 0; puck.owner = null;
-      players.forEach(p => { p.x = p.hx; p.y = p.hy; });
-    }
-
-    function shoot() {
-      const p = players[ctrl];
-      if (puck.owner === p) {
-        puck.owner = null;
-        const ang = Math.atan2(-p.y * 0.4, 440 - p.x);
-        puck.vx = Math.cos(ang) * 15; puck.vy = Math.sin(ang) * 15;
-      }
-    }
-
-    document.getElementById('play-btn').onclick = () => {
-      document.getElementById('menu').style.display = 'none';
-      playing = true; reset(); banner('PUCK DROP!');
-    };
-
-    setInterval(() => {
-      if (!playing || pause) return;
-      if (--timer <= 0) {
-        if (period < 3) { period++; timer = 90; reset(); banner('PERIOD ' + period); }
-        else { playing = false; banner(homeScore > awayScore ? 'VICTORY!' : 'FINAL'); setTimeout(() => location.reload(), 2500); }
-      }
-      document.getElementById('clock').textContent = `${period}ST • 0${Math.floor(timer/60)}:${String(timer%60).padStart(2,'0')}`;
-    }, 1000);
-
-    function loop() {
-      requestAnimationFrame(loop);
-      if (playing && !pause) {
-        const me = players[ctrl];
-        if (keys['KeyW'] || keys['ArrowUp']) me.y -= 4.5;
-        if (keys['KeyS'] || keys['ArrowDown']) me.y += 4.5;
-        if (keys['KeyA'] || keys['ArrowLeft']) me.x -= 4.5;
-        if (keys['KeyD'] || keys['ArrowRight']) me.x += 4.5;
-
-        players.forEach((p, i) => {
-          if (i === ctrl) return;
-          if (p.goalie) { p.y += (Math.max(-55, Math.min(55, puck.y)) - p.y) * 0.1; return; }
-          let tx = p.home ? puck.x - 90 : (puck.owner === p ? -420 : puck.x);
-          let ty = p.home ? p.hy + puck.y * 0.3 : (puck.owner === p ? Math.sin(Date.now()*0.003)*50 : puck.y);
-          const dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy);
-          if (d > 5) { p.x += (dx / d) * 3.4; p.y += (dy / d) * 3.4; }
-          if (puck.owner === p && !p.home && p.x < -220 && Math.random() < 0.03) {
-            puck.owner = null; puck.vx = -13; puck.vy = (Math.random() - 0.5) * 5;
-          }
-        });
-
-        players.forEach(p => { p.x = Math.max(-470, Math.min(470, p.x)); p.y = Math.max(-240, Math.min(240, p.y)); });
-
-        if (puck.owner) {
-          puck.x = puck.owner.x + (puck.owner.home ? 16 : -16); puck.y = puck.owner.y;
-          players.forEach(o => { if (o !== puck.owner && o.home !== puck.owner.home && Math.hypot(o.x - puck.x, o.y - puck.y) < 22 && Math.random() < 0.08) puck.owner = o; });
-        } else {
-          puck.x += puck.vx; puck.y += puck.vy; puck.vx *= 0.985; puck.vy *= 0.985;
-          if (Math.hypot(puck.vx, puck.vy) < 10) {
-            for (const p of players) {
-              if (Math.hypot(p.x - puck.x, p.y - puck.y) < 24) {
-                if (p.goalie) { puck.vx = p.home ? 8 : -8; puck.vy = (Math.random()-0.5)*6; }
-                else { puck.owner = p; if (p.home) ctrl = players.indexOf(p); }
-                break;
-              }
-            }
-          }
-        }
-
-        if (Math.abs(puck.y) < 55) {
-          if (puck.x > 440) { homeScore++; document.getElementById('s-home').textContent = homeScore; pause = true; banner('MIN GOAL!'); setTimeout(() => { reset(); pause = false; }, 1600); }
-          if (puck.x < -440) { awayScore++; document.getElementById('s-away').textContent = awayScore; pause = true; banner('BOS GOAL!'); setTimeout(() => { reset(); pause = false; }, 1600); }
-        }
-        if (puck.y < -250 || puck.y > 250) puck.vy *= -0.85;
-        if (puck.x < -480 || puck.x > 480) puck.vx *= -0.85;
-      }
-
-      ctx.fillStyle = '#090d16'; ctx.fillRect(0, 0, W, H);
-      ctx.save(); ctx.translate(W / 2, H / 2);
-      ctx.fillStyle = '#e2f1ff'; ctx.beginPath(); ctx.roundRect(-490, -260, 980, 520, 60); ctx.fill();
-      ctx.lineWidth = 6; ctx.strokeStyle = '#fff'; ctx.stroke();
-      ctx.fillStyle = '#dc2626'; ctx.fillRect(-2, -260, 4, 520);
-      ctx.fillStyle = '#2563eb'; ctx.fillRect(-160, -260, 4, 520); ctx.fillRect(156, -260, 4, 520);
-      ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 4;
-      ctx.strokeRect(-470, -55, 30, 110); ctx.strokeRect(440, -55, 30, 110);
-
-      players.forEach((p, i) => {
-        if (i === ctrl) { ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p.x, p.y, 22, 0, Math.PI*2); ctx.stroke(); }
-        ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, 15, 0, Math.PI*2); ctx.fill();
-        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
-      });
-
-      ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(puck.x, puck.y, 7, 0, Math.PI*2); ctx.fill();
-      ctx.restore();
-    }
-    loop();
-  </script>
+  <script src="game.js"></script>
 </body>
 </html>
